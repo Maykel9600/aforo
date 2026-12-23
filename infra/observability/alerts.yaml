@@ -1,0 +1,52 @@
+# Cada aviso enlaza con su apartado en docs/operacion.md.
+groups:
+  - name: aforo
+    rules:
+      - alert: ServicioCaido
+        # absent(): si el contenedor desaparece del DNS, tampoco hay "up == 0".
+        expr: up == 0 or absent(up{job="api"}) or absent(up{job="worker"})
+        for: 1m
+        labels: { severity: critica }
+        annotations: { summary: 'No responde {{ $labels.job }}' }
+
+      - alert: ErroresInternos
+        expr: |
+          sum(rate(http_request_duration_seconds_count{status=~"5.."}[5m]))
+            / sum(rate(http_request_duration_seconds_count[5m])) > 0.01
+        for: 5m
+        labels: { severity: critica }
+        annotations: { summary: 'Más del 1 % de las peticiones acaba en error 5xx' }
+
+      - alert: ApiLenta
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 10m
+        labels: { severity: aviso }
+        annotations: { summary: 'El 5 % de las peticiones tarda más de 0,5 s' }
+
+      - alert: ConexionesAgotadas
+        expr: aforo_db_pool_connections{state="waiting"} > 0
+        for: 2m
+        labels: { severity: aviso }
+        annotations: { summary: 'Hay peticiones esperando una conexión a la base de datos' }
+
+      - alert: LimiteDePeticionesSinContador
+        # Con Valkey caído no se puede entrar y el límite general deja pasar todo.
+        expr: rate(aforo_rate_limiter_failures_total[5m]) > 0
+        for: 1m
+        labels: { severity: critica }
+        annotations: { summary: 'Valkey no responde: nadie puede iniciar sesión' }
+
+      - alert: TareasFallidas
+        expr: aforo_queue_jobs{state="failed"} > 0
+        for: 1m
+        labels: { severity: aviso }
+        annotations: { summary: 'Tareas sin reintentos en {{ $labels.queue }}' }
+
+      - alert: ColaAtascada
+        # Las ofertas duran 15 minutos: un correo retrasado puede llegar ya vencido.
+        expr: aforo_queue_oldest_job_seconds > 180
+        for: 2m
+        labels: { severity: critica }
+        annotations: { summary: 'Tareas esperando más de 3 minutos en {{ $labels.queue }}' }

@@ -1,0 +1,30 @@
+{
+  "name": "@aforo/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aforo/booking": "workspace:*",
+    "@aforo/db": "workspace:*",
+    "@aforo/telemetry": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "nodemailer": "10.6.4",
+    "pg": "8.23.1",
+    "pg-boss": "12.43.0",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.3",
+    "@types/nodemailer": "8.0.2",
+    "@types/pg": "8.23.1"
+  }
+}

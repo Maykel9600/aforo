@@ -1,0 +1,19 @@
+meta {
+  name: Mis reservas
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{base}}/api/bookings?limit=100
+  body: none
+  auth: none
+}
+
+tests {
+  test("aparece la nueva", () => {
+    expect(res.getStatus()).to.equal(200);
+    const ids = res.getBody().items.map((b) => b.id);
+    expect(ids).to.include(bru.getVar("bookingId"));
+  });
+}

@@ -1,0 +1,112 @@
+{
+  "bitacora-meeting": {
+    "width": 1824,
+    "height": 1515,
+    "box": {
+      "left": 0.1583,
+      "top": 0.0391,
+      "width": 0.6972,
+      "height": 0.9266
+    }
+  },
+  "cubierta-classroom": {
+    "width": 2019,
+    "height": 1513,
+    "box": {
+      "left": 0.1204,
+      "top": 0.0391,
+      "width": 0.7718,
+      "height": 0.9254
+    }
+  },
+  "cubierta-theatre": {
+    "width": 2019,
+    "height": 1513,
+    "box": {
+      "left": 0.1204,
+      "top": 0.0391,
+      "width": 0.7718,
+      "height": 0.9254
+    }
+  },
+  "lanzadera-classroom": {
+    "width": 2045,
+    "height": 1513,
+    "box": {
+      "left": 0.1143,
+      "top": 0.0409,
+      "width": 0.7817,
+      "height": 0.9237
+    }
+  },
+  "lanzadera-theatre": {
+    "width": 2045,
+    "height": 1513,
+    "box": {
+      "left": 0.1143,
+      "top": 0.0409,
+      "width": 0.7817,
+      "height": 0.9237
+    }
+  },
+  "linotipia-meeting": {
+    "width": 1486,
+    "height": 1517,
+    "box": {
+      "left": 0.2278,
+      "top": 0.0409,
+      "width": 0.568,
+      "height": 0.9261
+    }
+  },
+  "rotativa-classroom": {
+    "width": 2165,
+    "height": 1512,
+    "box": {
+      "left": 0.0906,
+      "top": 0.0391,
+      "width": 0.8276,
+      "height": 0.9248
+    }
+  },
+  "rotativa-theatre": {
+    "width": 2165,
+    "height": 1512,
+    "box": {
+      "left": 0.0906,
+      "top": 0.0391,
+      "width": 0.8276,
+      "height": 0.9248
+    }
+  },
+  "tipos-meeting": {
+    "width": 1772,
+    "height": 1515,
+    "box": {
+      "left": 0.1682,
+      "top": 0.0391,
+      "width": 0.6774,
+      "height": 0.9266
+    }
+  },
+  "urdimbre-classroom": {
+    "width": 1932,
+    "height": 1515,
+    "box": {
+      "left": 0.1353,
+      "top": 0.0391,
+      "width": 0.7385,
+      "height": 0.9266
+    }
+  },
+  "urdimbre-meeting": {
+    "width": 1932,
+    "height": 1515,
+    "box": {
+      "left": 0.1353,
+      "top": 0.0391,
+      "width": 0.7385,
+      "height": 0.9266
+    }
+  }
+}

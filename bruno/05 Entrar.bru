@@ -1,0 +1,28 @@
+meta {
+  name: Entrar
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "lucia.ferrer@example.test",
+    "password": "{{process.env.SEED_PASSWORD}}"
+  }
+}
+
+tests {
+  test("la cookie no se puede leer desde la página ni viaja a otros sitios", () => {
+    expect(res.getStatus()).to.equal(204);
+    const cookie = String(res.getHeader("set-cookie"));
+    expect(cookie).to.contain("HttpOnly");
+    expect(cookie).to.contain("Secure");
+    expect(cookie).to.contain("SameSite=Lax");
+  });
+}

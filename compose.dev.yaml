@@ -1,0 +1,16 @@
+# Añade acceso a la BD desde el equipo y un buzón de pruebas.
+services:
+  db:
+    # 5433 para no chocar con un PostgreSQL local en el 5432.
+    ports: ['127.0.0.1:5433:5432']
+    networks: [backend, dev]
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    restart: unless-stopped
+    security_opt: ['no-new-privileges:true']
+    ports: ['127.0.0.1:8025:8025']
+    networks: [backend, dev]
+
+networks:
+  dev:

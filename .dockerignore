@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+**/dist
+**/.turbo
+.git
+.env
+.env.*
+docs
+apps/web/media/originals
+**/test-results
+**/playwright-report
+**/e2e/.auth/
+backups
+bruno

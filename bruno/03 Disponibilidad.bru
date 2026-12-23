@@ -1,0 +1,41 @@
+meta {
+  name: Disponibilidad
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base}}/api/spaces/{{spaceId}}/availability?from={{from}}&days=14
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const day = new Date(Date.now() + 35 * 86400000);
+  bru.setVar("from", day.toISOString().slice(0, 10));
+}
+
+script:post-response {
+  // El primer hueco de una hora que esté libre, contando el margen de limpieza.
+  const { days, bufferMinutes } = res.getBody();
+  const hour = 3600000;
+  const free = [];
+  for (const { open, busy } of days) {
+    for (const range of open) {
+      for (let s = Date.parse(range.startsAt); s + hour <= Date.parse(range.endsAt); s += hour) {
+        const end = s + hour + bufferMinutes * 60000;
+        if (!busy.some((b) => Date.parse(b.startsAt) < end && s < Date.parse(b.endsAt))) free.push(s);
+      }
+    }
+  }
+  bru.setVar("startsAt", new Date(free[0]).toISOString());
+  bru.setVar("endsAt", new Date(free[0] + hour).toISOString());
+}
+
+tests {
+  test("catorce días, sin decir quién ocupa", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().days.length).to.equal(14);
+    expect(JSON.stringify(res.getBody())).to.not.contain("user");
+  });
+}

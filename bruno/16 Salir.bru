@@ -1,0 +1,17 @@
+meta {
+  name: Salir
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{base}}/api/auth/logout
+  body: none
+  auth: none
+}
+
+tests {
+  test("sesión cerrada", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

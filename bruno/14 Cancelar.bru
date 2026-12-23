@@ -1,0 +1,19 @@
+meta {
+  name: Cancelar
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{base}}/api/bookings/{{bookingId}}/cancel
+  body: none
+  auth: none
+}
+
+tests {
+  test("cancelada a tiempo", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal("cancelled");
+    expect(res.getBody().lateCancellation).to.equal(false);
+  });
+}

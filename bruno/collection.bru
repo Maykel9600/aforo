@@ -1,0 +1,16 @@
+headers {
+  Origin: {{base}}
+}
+
+docs {
+  # Aforo
+
+  Recorrido completo de una reserva, en orden: cada petición usa lo que dejó la anterior.
+  Al acabar no queda nada reservado.
+
+  Desde la raíz del proyecto, con la aplicación en marcha y los datos de ejemplo:
+  `node scripts/api-collection.mjs`. En la aplicación de Bruno, abre esta carpeta, elige el
+  entorno `local` y define `SEED_PASSWORD` en un archivo `.env` dentro de ella.
+
+  Todas las rutas, con sus errores, están en `docs/openapi.json`, que Bruno también importa.
+}

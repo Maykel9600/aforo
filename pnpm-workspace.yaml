@@ -1,0 +1,32 @@
+packages:
+  - apps/*
+  - packages/*
+savePrefix: ''
+# `pnpm deploy` lo necesita para construir las imágenes a partir del lockfile.
+injectWorkspacePackages: true
+syncInjectedDepsAfterScripts:
+  - build
+# Ningún paquete ejecuta scripts de instalación; añadir aquí solo excepciones revisadas.
+allowBuilds:
+  cpu-features: false
+  esbuild: false
+  protobufjs: false
+  ssh2: false
+# Versiones fijadas a propósito pese a ser muy recientes. Vaciar esta lista al actualizarlas.
+minimumReleaseAgeExclude:
+  - '@typescript-eslint/eslint-plugin@8.77.0'
+  - '@typescript-eslint/parser@8.77.0'
+  - '@typescript-eslint/project-service@8.77.0'
+  - '@typescript-eslint/scope-manager@8.77.0'
+  - '@typescript-eslint/tsconfig-utils@8.77.0'
+  - '@typescript-eslint/type-utils@8.77.0'
+  - '@typescript-eslint/types@8.77.0'
+  - '@typescript-eslint/typescript-estree@8.77.0'
+  - '@typescript-eslint/utils@8.77.0'
+  - '@typescript-eslint/visitor-keys@8.77.0'
+  - globals@17.15.1
+  - typescript-eslint@8.77.0
+  - '@nestjs/common@12.7.6'
+  - '@nestjs/core@12.7.6'
+  - '@nestjs/platform-fastify@12.7.6'
+  - '@vitejs/plugin-react@6.4.0'

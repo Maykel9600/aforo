@@ -1,0 +1,18 @@
+meta {
+  name: Cuentas de otras personas
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{base}}/api/users
+  body: none
+  auth: none
+}
+
+tests {
+  test("solo administración", () => {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody().code).to.equal("forbidden");
+  });
+}

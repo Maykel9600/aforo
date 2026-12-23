@@ -1,0 +1,18 @@
+meta {
+  name: Cancelar otra vez
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{base}}/api/bookings/{{bookingId}}/cancel
+  body: none
+  auth: none
+}
+
+tests {
+  test("repetirlo no cambia nada", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal("cancelled");
+  });
+}

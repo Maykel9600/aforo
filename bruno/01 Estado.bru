@@ -1,0 +1,18 @@
+meta {
+  name: Estado
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base}}/api/health/ready
+  body: none
+  auth: none
+}
+
+tests {
+  test("todo responde", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal("ready");
+  });
+}

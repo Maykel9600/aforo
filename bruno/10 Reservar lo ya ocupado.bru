@@ -1,0 +1,32 @@
+meta {
+  name: Reservar lo ya ocupado
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{base}}/api/bookings
+  body: json
+  auth: none
+}
+
+headers {
+  Idempotency-Key: {{$guid}}
+}
+
+body:json {
+  {
+    "spaceId": "{{spaceId}}",
+    "startsAt": "{{startsAt}}",
+    "endsAt": "{{endsAt}}",
+    "attendees": 1
+  }
+}
+
+tests {
+  test("se rechaza y propone otros huecos", () => {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().code).to.equal("slot_taken");
+    expect(res.getBody().alternatives).to.be.an("array");
+  });
+}

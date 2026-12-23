@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.turbo/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+# Originales de fotos y modelos: se vuelven a obtener con los scripts de apps/web.
+apps/web/media/originals/
+test-results/
+playwright-report/
+**/e2e/.auth/
+backups/
+# Configuración local del editor.
+.claude/

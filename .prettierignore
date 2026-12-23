@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+dist
+packages/db/migrations/meta
+apps/web/src/scene/models
+apps/web/src/media/photos.json
+apps/web/media/originals
+test-results
+playwright-report
+**/e2e/.auth/
+docs/openapi.json

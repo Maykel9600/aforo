@@ -1,0 +1,55 @@
+rule_files: [alerts.yaml]
+evaluation_interval: 15s
+tests:
+  - name: todo normal, ningún aviso
+    interval: 15s
+    input_series:
+      - { series: 'up{job="api"}', values: '1x60' }
+      - { series: 'up{job="worker"}', values: '1x60' }
+      - { series: 'http_request_duration_seconds_count{status="200"}', values: '0+100x60' }
+      - { series: 'http_request_duration_seconds_count{status="409"}', values: '0+50x60' }
+      - { series: 'aforo_queue_jobs{queue="mail.booking",state="failed"}', values: '0x60' }
+    alert_rule_test:
+      - { eval_time: 14m, alertname: ServicioCaido }
+      - { eval_time: 14m, alertname: ErroresInternos }
+      - { eval_time: 14m, alertname: TareasFallidas }
+
+  - name: el worker desaparece y ni siquiera hay medidas suyas
+    interval: 15s
+    input_series:
+      - { series: 'up{job="api"}', values: '1x20' }
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ServicioCaido
+        exp_alerts:
+          - exp_labels: { job: worker, severity: critica }
+            exp_annotations: { summary: No responde worker }
+
+  - name: un 2 % de errores 5xx
+    interval: 15s
+    input_series:
+      - { series: 'http_request_duration_seconds_count{status="200"}', values: '0+98x60' }
+      - { series: 'http_request_duration_seconds_count{status="500"}', values: '0+2x60' }
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ErroresInternos
+        exp_alerts:
+          - exp_labels: { severity: critica }
+            exp_annotations: { summary: Más del 1 % de las peticiones acaba en error 5xx }
+
+  - name: Valkey caído y correos atascados
+    interval: 15s
+    input_series:
+      - { series: 'aforo_rate_limiter_failures_total{job="api"}', values: '0+5x40' }
+      - { series: 'aforo_queue_oldest_job_seconds{queue="mail.booking"}', values: '0+15x40' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: LimiteDePeticionesSinContador
+        exp_alerts:
+          - exp_labels: { job: api, severity: critica }
+            exp_annotations: { summary: 'Valkey no responde: nadie puede iniciar sesión' }
+      - eval_time: 9m
+        alertname: ColaAtascada
+        exp_alerts:
+          - exp_labels: { queue: mail.booking, severity: critica }
+            exp_annotations: { summary: Tareas esperando más de 3 minutos en mail.booking }

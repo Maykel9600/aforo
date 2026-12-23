@@ -1,0 +1,4 @@
+apiVersion: 1
+providers:
+  - name: aforo
+    options: { path: /etc/grafana/dashboards }

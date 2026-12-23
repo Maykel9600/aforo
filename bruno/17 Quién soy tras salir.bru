@@ -1,0 +1,17 @@
+meta {
+  name: Quién soy tras salir
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{base}}/api/me
+  body: none
+  auth: none
+}
+
+tests {
+  test("la sesión ya no vale", () => {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

@@ -1,0 +1,10 @@
+# Entorno desechable de scripts/load.mjs. No usar con el proyecto normal.
+services:
+  # Con límites, las cifras dependen menos del equipo donde se midan.
+  api: { cpus: 1 }
+  worker: { cpus: 1 }
+  db: { cpus: 2 }
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    networks: [backend]

@@ -1,0 +1,4 @@
+ALTER TABLE "occupancies" ADD COLUMN "note" text;--> statement-breakpoint
+CREATE INDEX "occupancies_events_start_idx" ON "occupancies" USING btree (lower("during")) WHERE "occupancies"."kind" = 'event';--> statement-breakpoint
+CREATE UNIQUE INDEX "waitlist_event_user_unique" ON "waitlist_entries" USING btree ("event_id","user_id") WHERE "waitlist_entries"."event_id" IS NOT NULL AND "waitlist_entries"."status" IN ('waiting', 'offered');--> statement-breakpoint
+CREATE UNIQUE INDEX "waitlist_space_user_unique" ON "waitlist_entries" USING btree ("space_id","user_id","wanted") WHERE "waitlist_entries"."space_id" IS NOT NULL AND "waitlist_entries"."status" IN ('waiting', 'offered');

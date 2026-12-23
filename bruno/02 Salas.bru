@@ -1,0 +1,23 @@
+meta {
+  name: Salas
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base}}/api/spaces?limit=100
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const space = res.getBody().items.find((s) => s.minMinutes <= 60 && s.maxMinutes >= 60);
+  bru.setVar("spaceId", space.id);
+}
+
+tests {
+  test("hay salas", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().items.length).to.be.above(0);
+  });
+}

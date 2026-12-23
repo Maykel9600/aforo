@@ -1,0 +1,132 @@
+[
+  {
+    "key": "space/tipos",
+    "id": "7RTY13MUYV",
+    "slug": "interior-design",
+    "author": "Breather",
+    "alt": "Mesa blanca con sillas oscuras frente a una pantalla, en una sala con una franja rosa en la pared",
+    "source": "https://stocksnap.io/photo/interior-design-7RTY13MUYV",
+    "license": "CC0-1.0",
+    "sha256": "b2200fac6d4f805ea33c07749601d3284095d29d5b3ff8d7462e5e9b4ff3463b"
+  },
+  {
+    "key": "space/linotipia",
+    "id": "LDZ0SMPXFD",
+    "slug": "interior-design",
+    "author": "Breather",
+    "alt": "Mesa redonda con dos sillas junto a un cuadro geométrico y dos ventanas de marco negro",
+    "source": "https://stocksnap.io/photo/interior-design-LDZ0SMPXFD",
+    "license": "CC0-1.0",
+    "sha256": "8af05f898cb02830bf28804a19232054ce31c981a63f948353e5be5a7380c32b"
+  },
+  {
+    "key": "space/rotativa",
+    "id": "B6B37WE1TZ",
+    "slug": "white-room",
+    "author": "Breather",
+    "alt": "Nave con techo y pilares de hormigón, filas de sillas oscuras y un sofá verde al fondo",
+    "source": "https://stocksnap.io/photo/white-room-B6B37WE1TZ",
+    "license": "CC0-1.0",
+    "sha256": "cd52a1d803e896c9140e32763b2795074d82c5b848ab232620b98cb3adb2d99c"
+  },
+  {
+    "key": "space/urdimbre",
+    "id": "I44D5U50DP",
+    "slug": "white-room",
+    "author": "Breather",
+    "alt": "Mesa blanca larga con sillas negras y tres ventanas altas",
+    "source": "https://stocksnap.io/photo/white-room-I44D5U50DP",
+    "license": "CC0-1.0",
+    "sha256": "d1ed0cd2991dae4b66ae70f0af4e05a8ffe91199b6f7249418fa71da7948d13c"
+  },
+  {
+    "key": "space/lanzadera",
+    "id": "R6IKX14LI3",
+    "slug": "white-room",
+    "author": "Breather",
+    "alt": "Aula luminosa con mesas de madera en fila y sillas negras",
+    "source": "https://stocksnap.io/photo/white-room-R6IKX14LI3",
+    "license": "CC0-1.0",
+    "sha256": "3c973970d5fb79402c6affe1ab12fbaa05ba0a089a93a445650255c586349c31"
+  },
+  {
+    "key": "space/bitacora",
+    "id": "7OPWOSQFXS",
+    "slug": "table-chairs",
+    "author": "Benjamin Child",
+    "alt": "Sala alargada con una mesa oscura, un ventanal corrido y una pared de vidrio verde",
+    "source": "https://stocksnap.io/photo/table-chairs-7OPWOSQFXS",
+    "license": "CC0-1.0",
+    "sha256": "0e1d60d75802eea8b9bf1415f040f7ab0803d29768a9d1bd9c0a046f4ae244d0"
+  },
+  {
+    "key": "space/cubierta",
+    "id": "VJJSGB8SPK",
+    "slug": "white-meeting",
+    "author": "Breather",
+    "alt": "Sala blanca con dos mesas de madera, sillas negras y una pantalla en la pared",
+    "source": "https://stocksnap.io/photo/white-meeting-VJJSGB8SPK",
+    "license": "CC0-1.0",
+    "sha256": "3c40ff1d644dafeb7fd95ed9a0a0309591a736b03bc77f1a5c53b6245f240762"
+  },
+  {
+    "key": "venue/madrid-imprenta",
+    "id": "15134A07A3",
+    "slug": "condo-loft",
+    "author": "Leeroy",
+    "alt": "Interior de una antigua nave con una escalera metálica y sofás grises",
+    "source": "https://stocksnap.io/photo/condo-loft-15134A07A3",
+    "license": "CC0-1.0",
+    "sha256": "ed0329707d59c3952fa42a92735b7501431432db2efa9947837d59ab180aa169"
+  },
+  {
+    "key": "venue/barcelona-telar",
+    "id": "9KDSFUDU87",
+    "slug": "interior-design",
+    "author": "Breather",
+    "alt": "Sala abovedada con claraboya, suelo de madera y mesas redondas",
+    "source": "https://stocksnap.io/photo/interior-design-9KDSFUDU87",
+    "license": "CC0-1.0",
+    "sha256": "c4de3f1bb66f8a323a8b88460cd928f387f5efec774e82d2675283bd8cef400d"
+  },
+  {
+    "key": "venue/las-palmas-muelle",
+    "id": "7CCE8B48EA",
+    "slug": "port-harbor",
+    "author": "Leeroy",
+    "alt": "Edificio de ladrillo junto al agua, con un barco al fondo",
+    "source": "https://stocksnap.io/photo/port-harbor-7CCE8B48EA",
+    "license": "CC0-1.0",
+    "sha256": "f30406c583c511eaa53047a3fb16b90e5707a8627fdb21e39e66d68159049413"
+  },
+  {
+    "key": "event/ceramica",
+    "id": "SWDR6XR7YS",
+    "slug": "ceramics-pottery",
+    "author": "Barn Images",
+    "alt": "Estantes con vasos y cuencos de cerámica sin esmaltar",
+    "source": "https://stocksnap.io/photo/ceramics-pottery-SWDR6XR7YS",
+    "license": "CC0-1.0",
+    "sha256": "03402a198db5ee49564727bc1751002f5721e0aa521f9027883d090d25099850"
+  },
+  {
+    "key": "event/fotografia",
+    "id": "IW3RKED32W",
+    "slug": "vintage-film",
+    "author": "Travel Adventures",
+    "alt": "Tiras de película fotográfica sobre fondo blanco",
+    "source": "https://stocksnap.io/photo/vintage-film-IW3RKED32W",
+    "license": "CC0-1.0",
+    "sha256": "bc78ea318bb15d79f43fcce9efb650a06f8927cc89a954b663802b32bf84b3a8"
+  },
+  {
+    "key": "event/mar",
+    "id": "C832449B59",
+    "slug": "fishingnet-boats",
+    "author": "Leeroy",
+    "alt": "Redes y aparejos de un barco de pesca",
+    "source": "https://stocksnap.io/photo/fishingnet-boats-C832449B59",
+    "license": "CC0-1.0",
+    "sha256": "941512d977a997508631c503bb1257a8e65e148d6a52ff9570fb43d0f0e814e2"
+  }
+]

@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 15s
+
+rule_files: [alerts.yaml]
+
+# Los avisos se ven en Grafana. Para recibirlos hay que añadir aquí un Alertmanager.
+scrape_configs:
+  - job_name: api
+    # Por DNS: si se escala la API, encuentra todas las réplicas.
+    dns_sd_configs: [{ names: [api], type: A, port: 9464, refresh_interval: 10s }]
+  - job_name: worker
+    dns_sd_configs: [{ names: [worker], type: A, port: 9464, refresh_interval: 10s }]

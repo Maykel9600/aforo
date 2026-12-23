@@ -1,0 +1,89 @@
+# Métricas, trazas y paneles. Se añade a los demás:
+#   docker compose -f compose.yaml -f compose.dev.yaml -f compose.observability.yaml up --wait
+# Sin este archivo la aplicación es la misma, pero no genera trazas.
+
+x-tracing: &tracing
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
+  TRACE_SAMPLE_RATIO: ${TRACE_SAMPLE_RATIO:-1}
+
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+services:
+  api:
+    environment: *tracing
+    networks: [backend, telemetry]
+
+  worker:
+    environment: *tracing
+    networks: [backend, edge, telemetry]
+
+  prometheus:
+    <<: *service
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./infra/observability/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./infra/observability/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+      - prometheus-data:/prometheus
+    networks: [telemetry]
+    healthcheck:
+      test: ['CMD', 'promtool', 'check', 'ready']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  tempo:
+    <<: *service
+    image: grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745
+    command: ['-config.file=/etc/tempo.yaml']
+    volumes:
+      - ./infra/observability/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    networks: [telemetry]
+
+  grafana:
+    <<: *service
+    image: grafana/grafana:13.3.3@sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?ejecuta pnpm setup:env}
+      GF_USERS_DEFAULT_THEME: light
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/aforo.json
+      # Sin conexiones a Internet: ni estadísticas, ni novedades, ni complementos.
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_NEWS_NEWS_FEED_ENABLED: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+    ports: ['127.0.0.1:3000:3000']
+    tmpfs: ['/tmp']
+    volumes:
+      - ./infra/observability/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/aforo.yaml:ro
+      - ./infra/observability/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/aforo.yaml:ro
+      - ./infra/observability/dashboard.json:/etc/grafana/dashboards/aforo.json:ro
+      - grafana-data:/var/lib/grafana
+    networks: [telemetry, grafana]
+    depends_on: [prometheus, tempo]
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/api/health || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+networks:
+  # Aparte de "backend": desde Grafana no se llega a la base de datos.
+  telemetry:
+    internal: true
+  # Solo para publicar el puerto de Grafana en este equipo.
+  grafana:
+
+volumes:
+  prometheus-data:
+  tempo-data:
+  grafana-data:

@@ -1,0 +1,18 @@
+meta {
+  name: Quién soy
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base}}/api/me
+  body: none
+  auth: none
+}
+
+tests {
+  test("es quien ha entrado", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().email).to.equal("lucia.ferrer@example.test");
+  });
+}

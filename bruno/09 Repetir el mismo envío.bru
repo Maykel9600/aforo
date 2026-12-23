@@ -1,0 +1,32 @@
+meta {
+  name: Repetir el mismo envío
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{base}}/api/bookings
+  body: json
+  auth: none
+}
+
+headers {
+  Idempotency-Key: {{key}}
+}
+
+body:json {
+  {
+    "spaceId": "{{spaceId}}",
+    "startsAt": "{{startsAt}}",
+    "endsAt": "{{endsAt}}",
+    "attendees": 1
+  }
+}
+
+tests {
+  test("devuelve la misma reserva, sin crear otra", () => {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getHeader("idempotency-replayed")).to.equal("true");
+    expect(res.getBody().id).to.equal(bru.getVar("bookingId"));
+  });
+}

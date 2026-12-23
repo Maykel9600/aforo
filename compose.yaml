@@ -1,0 +1,146 @@
+name: aforo
+
+x-hardened: &hardened
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+x-app-db: &app-db postgresql://aforo_app:${APP_DB_PASSWORD:?ejecuta pnpm setup:env}@db:5432/aforo
+
+x-public-origin: &public-origin ${PUBLIC_ORIGIN:-http://localhost:8080}
+
+services:
+  proxy:
+    <<: *hardened
+    build: { context: ., target: web }
+    image: aforo-web
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - '${HTTP_PORT:-8080}:80'
+      - '${HTTPS_PORT:-8443}:443'
+    volumes: ['caddy-data:/data', 'caddy-config:/config']
+    networks: [edge, backend]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      # Cualquier respuesta HTTP vale: con dominio propio, el puerto 80 redirige.
+      test: ['CMD-SHELL', 'nc -z 127.0.0.1 80']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    <<: *hardened
+    build: { context: ., target: api }
+    image: aforo-api
+    environment:
+      DATABASE_URL: *app-db
+      CACHE_URL: redis://:${CACHE_PASSWORD:?ejecuta pnpm setup:env}@cache:6379
+      PUBLIC_ORIGIN: *public-origin
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    networks: [backend]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      cache: { condition: service_healthy }
+    healthcheck:
+      # "live", no "ready": una caída de la BD no debe marcar la API como rota.
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  worker:
+    <<: *hardened
+    build: { context: ., target: worker }
+    image: aforo-worker
+    environment:
+      DATABASE_URL: *app-db
+      PUBLIC_ORIGIN: *public-origin
+      SMTP_URL: ${SMTP_URL:?ejecuta pnpm setup:env}
+      MAIL_FROM: ${MAIL_FROM:?ejecuta pnpm setup:env}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    # "edge" le da salida a Internet para llegar al servidor de correo.
+    networks: [backend, edge]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  migrate:
+    <<: *hardened
+    restart: 'no'
+    build: { context: ., target: migrate }
+    image: aforo-migrate
+    environment:
+      DATABASE_OWNER_URL: postgresql://aforo_owner:${POSTGRES_PASSWORD:?ejecuta pnpm setup:env}@db:5432/aforo
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+    networks: [backend]
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    security_opt: ['no-new-privileges:true']
+    shm_size: 256mb
+    environment:
+      POSTGRES_DB: aforo
+      POSTGRES_USER: aforo_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ['db-data:/var/lib/postgresql']
+    networks: [backend]
+    healthcheck:
+      # Por TCP: durante la inicialización, PostgreSQL solo escucha en el socket.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U aforo_owner -d aforo']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  cache:
+    <<: *hardened
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    user: valkey
+    environment:
+      VALKEYCLI_AUTH: ${CACHE_PASSWORD}
+    # Solo contadores de rate limiting: sin persistencia y con memoria acotada.
+    command: >-
+      sh -c 'exec valkey-server --requirepass "$$VALKEYCLI_AUTH" --save "" --appendonly no
+      --maxmemory 64mb --maxmemory-policy volatile-ttl'
+    networks: [backend]
+    healthcheck:
+      test: ['CMD-SHELL', 'valkey-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  edge:
+  # Sin salida a Internet ni puertos publicados.
+  backend:
+    internal: true
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

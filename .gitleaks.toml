@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = ".env es local e ignorado por Git; scan-source.sh falla si se versiona"
+paths = ['''^/repo/\.env$''']
