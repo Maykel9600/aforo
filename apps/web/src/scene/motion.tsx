@@ -10,13 +10,11 @@ import {
   type MeshStandardMaterial,
   type WebGLRenderer,
 } from 'three';
+import { Pace } from './pace.js';
 
 /** Todo lo que entra o sale lo hace por el suelo: lo que queda por debajo no se dibuja. */
 export const ABOVE_FLOOR = [new Plane(new Vector3(0, 1, 0), 0)];
 const HIGHLIGHT = '#c4552f';
-
-/** Tras estar parada la escena, el primer intervalo es enorme: se trata como un fotograma normal. */
-export const stepOf = (delta: number) => Math.min(delta, 1 / 20);
 
 /** Las sombras solo se recalculan cuando se mueve algo; girar la cámara no las cambia. */
 export const refreshShadows = (gl: WebGLRenderer) => {
@@ -45,6 +43,7 @@ export function Rise({
 }) {
   const group = useRef<Group>(null);
   const progress = useRef<number | null>(null);
+  const pace = useRef(new Pace());
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
     invalidate();
@@ -54,7 +53,7 @@ export function Rise({
     const goal = shown(camera) ? 1 : 0;
     const from = progress.current;
     if (from === goal) return;
-    let next = reducedMotion ? goal : MathUtils.damp(from ?? 0, goal, 8, stepOf(delta));
+    let next = reducedMotion ? goal : MathUtils.damp(from ?? 0, goal, 8, pace.current.step(delta));
     if (Math.abs(next - goal) < 0.002) next = goal;
     progress.current = next;
     group.current.position.y = (next - 1) * height;
@@ -62,6 +61,7 @@ export function Rise({
     onProgress?.(next);
     refreshShadows(gl);
     if (next === goal) {
+      pace.current.rest();
       if (goal === 0) onGone?.();
     } else {
       invalidate();
@@ -80,6 +80,7 @@ export function Rise({
  */
 export function useMaterial(source: MeshStandardMaterial, glowing = false): MeshStandardMaterial {
   const glow = useRef(0);
+  const pace = useRef(new Pace());
   const material = useMemo(() => {
     const copy = source.clone();
     copy.clippingPlanes = ABOVE_FLOOR;
@@ -95,12 +96,13 @@ export function useMaterial(source: MeshStandardMaterial, glowing = false): Mesh
   useFrame((_, delta) => {
     const goal = glowing ? 1 : 0;
     if (glow.current === goal) return;
-    const next = MathUtils.damp(glow.current, goal, 14, stepOf(delta));
+    const next = MathUtils.damp(glow.current, goal, 14, pace.current.step(delta));
     glow.current = Math.abs(next - goal) < 0.01 ? goal : next;
     // El color propio se apaga a la vez que se enciende el de aviso: sumados darían un tono sucio.
     material.color.setScalar(1 - 0.72 * glow.current);
     material.emissiveIntensity = 0.62 * glow.current;
-    if (glow.current !== goal) invalidate();
+    if (glow.current === goal) pace.current.rest();
+    else invalidate();
   });
   return material;
 }

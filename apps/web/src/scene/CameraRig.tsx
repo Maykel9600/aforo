@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, type RefObject } from 'react';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { frameRoom } from './framing.js';
-import { stepOf } from './motion.js';
+import { Pace } from './pace.js';
 
 export interface CameraGoal {
   azimuth: number;
@@ -58,6 +58,7 @@ export function CameraRig({
     close: close ? 1 : 0,
   });
   const look = useRef(new Vector3(...focus));
+  const pace = useRef(new Pace());
   const slowFrames = useRef(0);
   const arrival = useRef(arrives ? 0 : 1);
   const [x, y, z] = focus;
@@ -68,7 +69,7 @@ export function CameraRig({
 
   useFrame(({ camera, viewport }, delta) => {
     const now = current.current;
-    const step = stepOf(delta);
+    const step = pace.current.step(delta);
     // La llegada es más lenta que la respuesta a los controles.
     arrival.current = Math.min(1, arrival.current + step / 1.1);
     const speed = MathUtils.lerp(3.2, SPEED, arrival.current);
@@ -102,6 +103,7 @@ export function CameraRig({
       Math.abs(now.close - (close ? 1 : 0)) +
       look.current.distanceTo({ x, y, z });
     if (remaining < 0.001) {
+      pace.current.rest();
       slowFrames.current = 0;
       return;
     }

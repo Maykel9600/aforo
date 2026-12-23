@@ -34,6 +34,13 @@ async function linkFor(email: string): Promise<string> {
   throw new Error('El correo no ha llegado');
 }
 
+// Aquí se prueba la reserva, no la escena: con el plano no compiten por el procesador.
+test.beforeEach(({ page }) =>
+  page.addInitScript(() => {
+    localStorage.setItem('aforo:vista-sala', 'plan');
+  }),
+);
+
 test('una persona nueva se da de alta, reserva y cancela', async ({ page, request }) => {
   const email = `nueva-${randomUUID()}@example.test`;
   const password = randomUUID();

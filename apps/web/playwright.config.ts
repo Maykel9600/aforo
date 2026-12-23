@@ -8,8 +8,11 @@ export default defineConfig({
   testDir: 'e2e',
   outputDir: 'test-results',
   // Las pruebas comparten cuentas y agenda: en serie dentro de cada archivo, en paralelo entre ellos.
-  workers: 3,
-  timeout: 45_000,
+  // En CI, de una en una: sin tarjeta gráfica, cada escena 3D ocupa todo el procesador.
+  workers: process.env.CI ? 1 : 3,
+  timeout: process.env.CI ? 90_000 : 45_000,
+  // La velocidad se comprueba en `medidas`; aquí, una máquina lenta no debe parecer un fallo.
+  expect: { timeout: process.env.CI ? 20_000 : 5_000 },
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

@@ -18,7 +18,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Arrangement, FurnitureModel } from '../lib/layout.js';
 import { partsOf, useFurniture, type MaterialName } from './assets.js';
 import { stretched } from './geometry.js';
-import { refreshShadows, Rise, stepOf, useMaterial } from './motion.js';
+import { refreshShadows, Rise, useMaterial } from './motion.js';
+import { Pace } from './pace.js';
 
 /** Medidas con las que se modelaron en Blender: el plano manda y el mueble se ajusta. */
 const CHAIR_WIDTH = 0.5;
@@ -115,6 +116,7 @@ export function Chairs({
   const shade = useRef<InstancedMesh>(null);
   const seats = useRef<Seat[]>([]);
   const settled = useRef(false);
+  const pace = useRef(new Pace());
   const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
@@ -128,7 +130,7 @@ export function Chairs({
 
   useFrame(({ gl }, delta) => {
     if (!mesh.current || !shade.current || settled.current) return;
-    const step = stepOf(delta);
+    const step = pace.current.step(delta);
     const pose = new Object3D();
     let moving = false;
     for (let i = 0; i < capacity; i++) {
@@ -189,6 +191,7 @@ export function Chairs({
       invalidate();
     } else {
       settled.current = true;
+      pace.current.rest();
       // El puntero usa esta esfera.
       mesh.current.computeBoundingSphere();
     }

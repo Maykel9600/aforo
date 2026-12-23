@@ -109,7 +109,7 @@ Solo se animan `transform` y `opacity`, salvo el cambio de color de fondo, y tod
 La sala **se genera desde `spaces.layout`**, no desde un modelo cerrado: cambiar el mobiliario en la base de datos cambia la escena.
 
 - Los muebles se modelan con un [guion de Blender](../apps/web/media/blender/muebles.py): una sola paleta de color y la oclusión ambiental guardada en los vértices. Con las texturas, pesan 299 kB.
-- Las sillas se dibujan instanciadas y solo cuando algo cambia. La resolución baja si el equipo no llega.
+- Las sillas se dibujan instanciadas y solo cuando algo cambia. La resolución baja si el equipo no llega, y sin tarjeta gráfica las animaciones no van a cámara lenta: avanzan el tiempo real, con menos fotogramas.
 - La portada solo carga la escena en pantallas anchas con ratón. El resto ve imágenes de las mismas salas.
 - El plano SVG usa los mismos datos. Es la alternativa sin WebGL y la versión que se maneja con teclado.
 
